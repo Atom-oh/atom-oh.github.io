@@ -46,7 +46,28 @@
   .page-log td{padding:.45rem .4rem;border-bottom:1px solid var(--border)}
   .page-log tr:last-child td{border-bottom:none}
   .page-log .site-tag{color:var(--accent);font-size:.68rem;font-weight:600;margin-right:.5rem;white-space:nowrap}
-  .page-log .path{color:var(--text-secondary);word-break:break-all}
+  #page-log-body td:nth-child(2){color:var(--text-secondary);word-break:break-all}
+  h2{font-size:1rem;margin:1.8rem 0 .8rem}
+  .note{font-size:.8rem;color:#abb6c2;line-height:1.7;margin:.7rem 0}
+  .page-log{overflow-x:auto}
+  #projects td:first-child{color:#39d3ff}
+  #projects th{white-space:nowrap}
+  #portfolio table{min-width:750px;font-variant-numeric:tabular-nums}
+  #portfolio td{padding:.85rem .4rem}
+  #portfolio th{white-space:nowrap;text-transform:none}
+  #portfolio button{color:#61d7ff;background:none;border:0;cursor:pointer;text-align:left;font:inherit;font-weight:600}
+  #portfolio button[aria-pressed=true]{color:var(--accent)}
+  #portfolio tr:has([aria-pressed=true]){background:#ff99000c}
+  .meter{height:3px;margin-top:.35rem;background:#30363d;border-radius:2px}
+  .meter i{display:block;height:100%;background:#39d3ff}
+  #detail-title{font-size:1rem;margin-bottom:.75rem}
+  @media(max-width:700px){
+    body{padding:1rem}
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .chart-row{grid-template-columns:1fr}
+    .chart-card{min-width:0;overflow:auto}
+    .page-log{padding:.75rem}
+  }
 </style>
 </head>
 <body>
@@ -60,6 +81,53 @@
     <div id="denied">접근 권한이 없습니다.</div>
 
     <div id="dashboard">
+      <h2>사이트별 방문 현황 · 최근 28일 (오늘 포함, 한국 시간)</h2>
+      <div class="page-log" id="portfolio">
+        <table>
+          <thead><tr><th>사이트</th><th class="num">GA4 조회</th><th class="num">활성 사용자</th><th class="num">RUM 조회</th><th class="num">www 유입</th><th class="num">평균 체류</th><th class="num">도달 깊이</th><th class="num">LCP p75</th><th class="num">오류 조회</th></tr></thead>
+          <tbody id="sites"></tbody>
+        </table>
+      </div>
+      <p class="note">사이트 이름을 선택하면 유입 경로를 볼 수 있습니다. www 유입은 www.atomai.click이 이전 사이트로 기록된 조회입니다. – 표시는 측정값이 없는 항목입니다.</p>
+      <p class="note">GA4와 RUM은 태그가 적용된 페이지 범위가 다릅니다. Presentation은 일부 발표 자료만 각 지표에 포함되며, LLM Benchmark는 번역·FinQA·TAT-QA 대시보드에서 RUM만 수집합니다.</p>
+      <p id="rum-status" class="note" role="status"></p>
+      <div class="page-log" id="site-detail" hidden>
+        <h3 id="detail-title"></h3>
+        <table>
+          <thead><tr><th>유입</th><th>화면</th><th class="num">조회</th><th class="num">평균 체류</th></tr></thead>
+          <tbody id="channels"></tbody>
+        </table>
+        <p class="note" id="sample"></p>
+      </div>
+      <h2>대문 방문 행동</h2>
+      <p id="home-ga" class="note"></p>
+      <section id="rum" hidden>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="lbl">RUM 대문 조회</div><div class="val" id="views"></div></div>
+          <div class="stat-card"><div class="lbl">프로젝트 클릭한 조회</div><div class="val" id="clicked"></div></div>
+          <div class="stat-card"><div class="lbl">연락처 클릭한 조회</div><div class="val" id="contacted"></div></div>
+          <div class="stat-card"><div class="lbl">평균 화면 체류</div><div class="val" id="seconds"></div></div>
+        </div>
+        <div class="page-log">
+          <div class="lbl">프로젝트별 관심도</div>
+          <table>
+            <thead><tr><th>프로젝트</th><th class="num">노출</th><th class="num">클릭한 조회</th><th class="num">클릭률</th><th class="num">사이트 클릭</th><th class="num">GitHub 클릭</th></tr></thead>
+            <tbody id="projects"></tbody>
+          </table>
+          <p class="note">카드가 10% 이상 보인 조회 중 클릭한 비율입니다. 사이트와 GitHub 클릭 수에는 반복 클릭도 포함됩니다.</p>
+        </div>
+        <div class="page-log">
+          <div class="lbl">유입 경로와 화면 크기</div>
+          <table>
+            <thead><tr><th>유입</th><th>화면</th><th class="num">조회</th><th class="num">프로젝트 클릭한 조회</th></tr></thead>
+            <tbody id="sources"></tbody>
+          </table>
+        </div>
+        <p class="note" id="quality"></p>
+      </section>
+      <h2>전체 사이트 · GA4</h2>
+      <p id="ga-status" class="note" role="status"></p>
+      <section id="ga">
       <div class="stat-grid">
         <div class="stat-card"><div class="lbl">방문자 (28일)</div><div class="val" id="stat-visitors">–</div></div>
         <div class="stat-card"><div class="lbl">페이지뷰</div><div class="val" id="stat-pageviews">–</div></div>
@@ -83,6 +151,7 @@
           <tbody id="page-log-body"></tbody>
         </table>
       </div>
+      </section>
     </div>
   </div>
 
@@ -98,16 +167,132 @@
     loadDashboard(lastCredential);
   }
 
+  const el = id => document.getElementById(id);
+  const sites = [
+    ["home", "대문", "www.atomai.click"],
+    ["kubernetes-docs", "Kubernetes Docs", "docs.atomai.click"],
+    ["aws-ec2-benchmark", "EC2 Benchmark", "benchmark.aws.atomai.click"],
+    ["llm-benchmark", "LLM Benchmark", "inferplane.github.io"],
+    ["reactive-presentation", "Presentation", "presentation.atomai.click"],
+    ["oh-my-cloud-skills", "Cloud Skills", "skills.atomai.click"],
+  ];
+  const names = {direct:"직접 또는 미확인", search:"검색", internal:"내부", portal:"www.atomai.click", other:"기타", github:"GitHub", linkedin:"LinkedIn"};
+  const unit = (value, suffix = "") => value == null ? "–" : value.toLocaleString() + suffix;
+  let gaTraffic = {};
+  let activity = {};
+  let selected = "home";
+
+  function renderSites() {
+    const records = new Map((activity.sites || []).map(row => [row.site_id, row]));
+    const max = Math.max(1, ...Array.from(records.values(), row => row.views));
+    el("sites").replaceChildren();
+    for (const [id, label, host] of sites) {
+      const ga = gaTraffic[host];
+      const rum = records.get(id);
+      const row = el("sites").insertRow();
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.title = host + (id === "llm-benchmark" ? "/llm-benchmark/" : "");
+      button.setAttribute("aria-pressed", String(selected === id));
+      button.onclick = () => {
+        selected = id;
+        renderSites();
+        el("sites").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+      };
+      row.insertCell().append(button);
+      for (const value of [unit(ga?.views), unit(ga?.users), unit(rum?.views),
+        unit(id === "home" ? null : rum?.portal), unit(rum?.seconds, "초"),
+        unit(rum?.depth, "%"), unit(rum?.lcp, "ms"), unit(rum?.errors)]) {
+        const cell = row.insertCell();
+        cell.className = "num";
+        cell.textContent = value;
+      }
+      if (rum) {
+        const meter = document.createElement("div");
+        meter.className = "meter";
+        const bar = document.createElement("i");
+        bar.style.width = (100 * rum.views / max) + "%";
+        meter.append(bar);
+        row.cells[3].append(meter);
+      }
+      if (id === selected) {
+        el("detail-title").textContent = label + " · 유입 경로";
+        el("sample").textContent = rum ? `체류 시간과 도달 깊이는 화면 체류가 기록된 ${unit(rum.measured)}건 기준입니다.` : "이 사이트의 RUM 측정값이 없습니다.";
+      }
+    }
+    const channels = (activity.channels || []).filter(c => c.site_id === selected);
+    fillTable("channels", channels.map(c => [names[c.source], c.device === "mobile" ? "모바일" : "데스크톱", c.views, unit(c.seconds, "초")]), 2);
+    el("site-detail").hidden = !activity.sites?.length;
+  }
+  let requestId = 0;
   function loadDashboard(credential) {
-    fetch(FUNCTION_URL, {
-      headers: { Authorization: "Bearer " + credential },
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("denied");
-        return res.json();
-      })
-      .then(renderDashboard)
-      .catch(showDenied);
+    const id = ++requestId;
+    gaTraffic = {};
+    activity = {};
+    renderSites();
+    el("home-ga").textContent = "";
+    el("denied").style.display = "none";
+    el("refresh-btn").disabled = true;
+    async function load(panel, url, render) {
+      el(panel).hidden = true;
+      const status = el(panel + "-status");
+      status.textContent = "불러오는 중…";
+      try {
+        const res = await fetch(url, {headers: {Authorization: "Bearer " + credential}});
+        if (id !== requestId) return;
+        if (res.status === 401 || res.status === 403) {
+          requestId++;
+          showDenied();
+          return;
+        }
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (id !== requestId) return;
+        status.textContent = "";
+        render(data);
+        el(panel).hidden = panel === "rum" && !data.views;
+      } catch {
+        if (id !== requestId) return;
+        status.textContent = "통계를 불러오지 못했습니다. 새로고침으로 다시 시도하세요.";
+      }
+      el("signin-area").style.display = "none";
+      el("dashboard").style.display = "block";
+      el("refresh-btn").style.display = "inline-block";
+    }
+    Promise.all([
+      load("ga", FUNCTION_URL, renderDashboard),
+      load("rum", "https://stats-api.atomai.click/api/rum", renderRum),
+    ]).then(() => { if (id === requestId) el("refresh-btn").disabled = false; });
+  }
+
+  function fillTable(id, rows, numericStart) {
+    const body = el(id);
+    body.replaceChildren();
+    for (const values of rows) {
+      const row = body.insertRow();
+      values.forEach((value, index) => {
+        const cell = row.insertCell();
+        if (index >= numericStart) cell.className = "num";
+        cell.textContent = value;
+      });
+    }
+  }
+
+  function renderRum(data) {
+    activity = data;
+    if (data.sites?.length && !data.sites.some(s => s.site_id === selected)) selected = data.sites[0].site_id;
+    renderSites();
+    if (!data.views) {
+      el("rum-status").textContent = "아직 수집된 대문 조회가 없습니다.";
+      return;
+    }
+    for (const key of ["views", "clicked", "contacted"]) el(key).textContent = data[key].toLocaleString();
+    el("seconds").textContent = unit(data.seconds, "초");
+    fillTable("projects", data.projects.map(p =>
+      [p.project, p.impressions, p.clicks, unit(p.ctr, "%"), p.site, p.github]), 1);
+    fillTable("sources", data.sources.map(s =>
+      [names[s.source], s.device === "mobile" ? "모바일" : "데스크톱", s.views, s.clicks]), 2);
+    el("quality").textContent = `체류 측정 ${data.measured}건 · 평균 도달 깊이 ${unit(data.depth, "%")} · 로드 p75 ${unit(data.load_ms, "ms")} · LCP p75 ${unit(data.lcp, "ms")} · 오류 발생 조회 ${data.errors}건`;
   }
 
   function refreshDashboard() {
@@ -115,7 +300,10 @@
   }
 
   function showDenied() {
-    document.getElementById("signin-area").style.display = "none";
+    el("dashboard").style.display = "none";
+    el("refresh-btn").style.display = "none";
+    el("signin-area").style.display = "flex";
+    lastCredential = null;
     document.getElementById("denied").style.display = "block";
   }
 
@@ -126,10 +314,11 @@
   }
 
   function renderDashboard(data) {
-    document.getElementById("signin-area").style.display = "none";
-    document.getElementById("dashboard").style.display = "block";
-    document.getElementById("refresh-btn").style.display = "inline-block";
-
+    gaTraffic = {...data.siteTraffic, "www.atomai.click": data.homepage};
+    renderSites();
+    if (data.homepage) {
+      el("home-ga").textContent = `GA4 대문 조회 ${data.homepage.views.toLocaleString()}회 · 활성 사용자 ${data.homepage.users.toLocaleString()}명`;
+    }
     document.getElementById("stat-visitors").textContent = data.totals.visitors.toLocaleString();
     document.getElementById("stat-pageviews").textContent = data.totals.pageviews.toLocaleString();
     document.getElementById("stat-session").textContent = formatSeconds(data.totals.avgSessionSeconds);
@@ -174,14 +363,8 @@
       '<svg width="120" height="120" viewBox="0 0 42 42">' + circles + "</svg>" +
       '<div class="legend">' + legend + "</div>";
 
-    document.getElementById("page-log-body").innerHTML = (data.topPages || [])
-      .map(
-        (row) =>
-          "<tr><td><span class=\"site-tag\">" + row.site + "</span></td>" +
-          "<td class=\"path\">" + row.path + "</td>" +
-          "<td class=\"num\">" + row.views.toLocaleString() + "</td></tr>"
-      )
-      .join("");
+    fillTable("page-log-body", (data.topPages || []).map(row =>
+      [row.site, row.path, row.views.toLocaleString()]), 2);
   }
 
   window.onload = function () {
