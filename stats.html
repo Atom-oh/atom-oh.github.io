@@ -179,6 +179,7 @@
   const names = {direct:"직접 또는 미확인", search:"검색", internal:"내부", portal:"www.atomai.click", other:"기타", github:"GitHub", linkedin:"LinkedIn"};
   const unit = (value, suffix = "") => value == null ? "–" : value.toLocaleString() + suffix;
   let gaTraffic = {};
+  let gaLoading = false;
   let activity = {};
   let selected = "home";
 
@@ -200,7 +201,7 @@
         el("sites").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
       };
       row.insertCell().append(button);
-      for (const value of [unit(ga?.views), unit(ga?.users), unit(rum?.views),
+      for (const value of [gaLoading ? "조회 중…" : unit(ga?.views), gaLoading ? "조회 중…" : unit(ga?.users), unit(rum?.views),
         unit(id === "home" ? null : rum?.portal), unit(rum?.seconds, "초"),
         unit(rum?.depth, "%"), unit(rum?.lcp, "ms"), unit(rum?.errors)]) {
         const cell = row.insertCell();
@@ -227,6 +228,7 @@
   let requestId = 0;
   function loadDashboard(credential) {
     const id = ++requestId;
+    gaLoading = true;
     gaTraffic = {};
     activity = {};
     renderSites();
@@ -249,10 +251,15 @@
         const data = await res.json();
         if (id !== requestId) return;
         status.textContent = "";
+        if (panel === "ga") gaLoading = false;
         render(data);
         el(panel).hidden = panel === "rum" && !data.views;
       } catch {
         if (id !== requestId) return;
+        if (panel === "ga") {
+          gaLoading = false;
+          renderSites();
+        }
         status.textContent = "통계를 불러오지 못했습니다. 새로고침으로 다시 시도하세요.";
       }
       el("signin-area").style.display = "none";
@@ -289,7 +296,7 @@
     for (const key of ["views", "clicked", "contacted"]) el(key).textContent = data[key].toLocaleString();
     el("seconds").textContent = unit(data.seconds, "초");
     fillTable("projects", data.projects.map(p =>
-      [p.project, p.impressions, p.clicks, unit(p.ctr, "%"), p.site, p.github]), 1);
+      [p.project, p.impressions, p.clicks, unit(p.ctr, "%"), p.site ?? 0, p.github ?? 0]), 1);
     fillTable("sources", data.sources.map(s =>
       [names[s.source], s.device === "mobile" ? "모바일" : "데스크톱", s.views, s.clicks]), 2);
     el("quality").textContent = `체류 측정 ${data.measured}건 · 평균 도달 깊이 ${unit(data.depth, "%")} · 로드 p75 ${unit(data.load_ms, "ms")} · LCP p75 ${unit(data.lcp, "ms")} · 오류 발생 조회 ${data.errors}건`;
