@@ -82,7 +82,7 @@ function createDocsReport(el) {
     el("doc-prev").disabled = offset === 0;
     el("doc-next").disabled = offset + pageSize >= matches.length;
     el("doc-count").textContent = matches.length
-      ? `${format(matches.length)}개 경로 중 ${offset+1}–${offset+page.length} · 경로를 선택하면 아래에 상세 표시`
+      ? `${format(matches.length)}개 항목 중 ${offset+1}–${offset+page.length} · 경로를 선택하면 아래에 상세 표시`
       : "표시할 경로가 없습니다.";
   }
 

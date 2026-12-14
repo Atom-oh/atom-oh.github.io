@@ -332,9 +332,14 @@
     }
     async function loadDocs() {
       try {
-        const res = await fetch("https://stats-api.atomai.click/api/docs", {
+        const request = () => fetch("https://stats-api.atomai.click/api/docs", {
           headers: {Authorization: "Bearer " + credential},
         });
+        let res = await request();
+        if (id === requestId && [502, 503, 504].includes(res.status)) {
+          el("doc-status").textContent = "GA4 경로를 다시 조회하고 있습니다…";
+          res = await request();
+        }
         if (!res.ok) throw new Error();
         const paths = await res.json();
         if (id === requestId) docsReport.update("ga", paths);
