@@ -2,6 +2,7 @@
   const host = location.hostname;
   const home = host === "www.atomai.click";
   const benchmark = host === "benchmark.aws.atomai.click";
+  const kubernetes = host === "docs.atomai.click";
   const docs = ["docs.atomai.click", "skills.atomai.click"].includes(host);
   function inScope() {
     if (home) return ["/", "/index.html"].includes(location.pathname);
@@ -48,13 +49,53 @@
     return "other";
   }
 
+  const actions = new Set();
   function pageView(source) {
+    actions.clear();
+    const fields = {};
+    if (kubernetes) {
+      // Only public document slugs. Exclude query, fragment and encoded input.
+      const path = location.pathname;
+      if (path.length <= 256 && /^\/kubernetes-docs\/(?:[a-zA-Z0-9_-]+\/)*(?:[a-zA-Z0-9_-]+(?:\.html)?)?$/.test(path)) {
+        fields.path = path;
+      }
+      fields.automated = navigator.webdriver === true;
+    }
     send("page_view", {
+      ...fields,
       source,
       device: matchMedia("(max-width: 768px)").matches ? "mobile" : "desktop",
     });
   }
   pageView(source());
+
+  if (kubernetes) {
+    // At most one signal per action type per view, including long documents.
+    function record(event, action) {
+      if (!event.isTrusted || document.hidden || actions.has(action)) return;
+      actions.add(action);
+      send("action", { action });
+    }
+    function click(event) {
+      if (event.type === "auxclick" && event.button !== 1) return;
+      const target = event.target;
+      const link = target.closest("a[href]");
+      if (target.closest(".DocSearch-Button, .VPNavBarSearch")) record(event, "search");
+      else if (target.closest("button.copy")) record(event, "code_copy");
+      else if (link) record(event, link.origin === location.origin ? "internal_link" : "outbound");
+      else if (target.closest("button, [role=button]")) record(event, "button");
+    }
+    document.addEventListener("click", click, true);
+    document.addEventListener("auxclick", click, true);
+    document.addEventListener("copy", event => record(event, "copy"), true);
+    document.addEventListener("keydown", event => {
+      if (event.key === "k" && (event.ctrlKey || event.metaKey)) record(event, "search");
+      else if (["PageUp", "PageDown", "ArrowDown", "ArrowUp", " "].includes(event.key)) record(event, "scroll_input");
+    }, true);
+    for (const name of ["wheel", "touchmove"]) {
+      document.addEventListener(name, event => record(event, "scroll_input"), {capture: true, passive: true});
+    }
+  }
 
   // Count failures without collecting exception text, resource URLs or stacks.
   let errors = 0;
@@ -160,7 +201,7 @@
   document.addEventListener("visibilitychange", () => document.hidden ? pause() : resume());
   resume();
 
-  // Use route changes only as local boundaries. Never transmit paths or hashes.
+  // New view per route. Only Kubernetes Docs reports a validated path.
   if (docs || benchmark) {
     const route = () => benchmark ? location.hash || "#overview" : location.pathname;
     let previous = route();

@@ -68,6 +68,25 @@
     .chart-card{min-width:0;overflow:auto}
     .page-log{padding:.75rem}
   }
+  #docs-report{font-variant-numeric:tabular-nums}
+  #docs-report .stat-card{padding:.8rem}
+  #docs-report .val{font-size:1.35rem}
+  #docs-report .stat-grid{margin:.7rem 0}
+  #docs-report button,#docs-report input,#docs-report select{font:inherit;font-size:.82rem;color:inherit;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.55rem .7rem;min-width:0}
+  #docs-report input{flex:1;min-width:150px}
+  #docs-report button,#docs-report select{cursor:pointer}
+  #docs-report button:disabled{opacity:.45;cursor:default}
+  .doc-controls{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+  #docs-report .doc-link{background:none;border:none;color:#69d8ff;padding:0;text-align:left;overflow-wrap:anywhere}
+  #docs-report tr:has([aria-pressed=true]){background:#ff990011}
+  #docs-report [aria-pressed=true]{color:var(--accent)}
+  #docs-report th{white-space:nowrap;text-transform:none}
+  #docs-report td:first-child{min-width:185px}
+  #doc-detail{margin:.8rem 0;background:var(--bg);padding:1rem;border-radius:8px;overflow-wrap:anywhere}
+  #doc-detail h3{font-size:.9rem}
+  #doc-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:.8rem;font-size:.8rem}
+  #doc-actions b{float:right;color:#52dfb4}
+  #doc-count{margin-right:auto}
 </style>
 </head>
 <body>
@@ -99,6 +118,46 @@
         </table>
         <p class="note" id="sample"></p>
       </div>
+      <section class="page-log" id="docs-report">
+        <h2 style="margin-top:0">Kubernetes Docs · 경로별 방문과 행동</h2>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="lbl">RUM 조회</div><div class="val" id="doc-views">–</div></div>
+          <div class="stat-card"><div class="lbl">사용자 추정</div><div class="val" style="color:#52dfb4" id="doc-human">–</div></div>
+          <div class="stat-card"><div class="lbl">봇 의심</div><div class="val" style="color:#ffad56" id="doc-bot">–</div></div>
+          <div class="stat-card"><div class="lbl">판단 보류</div><div class="val" id="doc-unknown">–</div></div>
+        </div>
+        <p class="note">최근 28일의 RUM 조회 단위 추정치입니다. 자동화 브라우저나 크롤러 신호를 우선 분류하고, 그 외 브라우저 입력이 관측된 조회를 사용자로 추정합니다. 신호가 없는 조회는 보류합니다. 스크립트를 실행하지 않는 봇은 집계되지 않습니다.</p>
+        <p class="note">2026년 12월 14일부터 경로와 행동을 수집합니다. 도입 전 조회는 ‘경로 미수집’과 ‘판단 보류’에 포함됩니다. 경로별 GA4 참여 세션은 봇 판정에 사용하지 않습니다.</p>
+        <div class="doc-controls">
+          <input type="search" id="doc-query" placeholder="경로 검색 (예: /ko/, istio)" aria-label="문서 경로 검색">
+          <select id="doc-filter" aria-label="조회 유형">
+            <option value="">전체 경로</option><option value="human">사용자 추정 있음</option>
+            <option value="bot">봇 의심 있음</option><option value="unknown">판단 보류 있음</option>
+          </select>
+          <select id="doc-sort" aria-label="경로 정렬">
+            <option value="ga">GA4 조회순</option><option value="views">RUM 조회순</option>
+            <option value="human">사용자 추정순</option><option value="bot">봇 의심순</option>
+            <option value="engaged">참여 세션순</option><option value="code_copy">코드 복사순</option>
+          </select>
+        </div>
+        <p id="doc-status" role="status" class="note"></p>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>문서 경로</th><th class="num">GA4 조회</th><th class="num">참여 세션</th><th class="num">RUM 조회</th><th class="num">사용자 추정</th><th class="num">봇 의심</th><th class="num">보류</th></tr></thead>
+            <tbody id="doc-rows"></tbody>
+          </table>
+        </div>
+        <div class="doc-controls">
+          <span class="note" id="doc-count" aria-live="polite"></span>
+          <button id="doc-prev">이전</button><button id="doc-next">다음</button>
+        </div>
+        <div id="doc-detail" hidden>
+          <h3 id="doc-path"></h3>
+          <p class="note" id="doc-metrics"></p>
+          <div id="doc-actions"></div>
+          <p class="note" id="doc-caption"></p>
+        </div>
+      </section>
       <h2>대문 방문 행동</h2>
       <p id="home-ga" class="note"></p>
       <section id="rum" hidden>
@@ -155,6 +214,7 @@
     </div>
   </div>
 
+<script src="/assets/docs-report.js"></script>
 <script>
   const CLIENT_ID = "1018570558488-6gnlv7qneqqh86t3ed74q6jmt7pd3qr0.apps.googleusercontent.com";
   const FUNCTION_URL = "https://stats-api.atomai.click/api/stats";
@@ -168,6 +228,7 @@
   }
 
   const el = id => document.getElementById(id);
+  const docsReport = createDocsReport(el);
   const sites = [
     ["home", "대문", "www.atomai.click"],
     ["kubernetes-docs", "Kubernetes Docs", "docs.atomai.click"],
@@ -228,6 +289,7 @@
   let requestId = 0;
   function loadDashboard(credential) {
     const id = ++requestId;
+    docsReport.reset();
     gaLoading = true;
     gaTraffic = {};
     activity = {};
@@ -252,6 +314,7 @@
         if (id !== requestId) return;
         status.textContent = "";
         if (panel === "ga") gaLoading = false;
+        if (panel === "rum") docsReport.update("rum", data.documents || []);
         render(data);
         el(panel).hidden = panel === "rum" && !data.views;
       } catch {
@@ -260,13 +323,27 @@
           gaLoading = false;
           renderSites();
         }
+        if (panel === "rum") docsReport.update("rum", null);
         status.textContent = "통계를 불러오지 못했습니다. 새로고침으로 다시 시도하세요.";
       }
       el("signin-area").style.display = "none";
       el("dashboard").style.display = "block";
       el("refresh-btn").style.display = "inline-block";
     }
+    async function loadDocs() {
+      try {
+        const res = await fetch("https://stats-api.atomai.click/api/docs", {
+          headers: {Authorization: "Bearer " + credential},
+        });
+        if (!res.ok) throw new Error();
+        const paths = await res.json();
+        if (id === requestId) docsReport.update("ga", paths);
+      } catch {
+        if (id === requestId) docsReport.update("ga", null);
+      }
+    }
     Promise.all([
+      loadDocs(),
       load("ga", FUNCTION_URL, renderDashboard),
       load("rum", "https://stats-api.atomai.click/api/rum", renderRum),
     ]).then(() => { if (id === requestId) el("refresh-btn").disabled = false; });
