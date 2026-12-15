@@ -63,12 +63,13 @@
       }
       :root {
         --paper: #fff;
-        --ink: #20231f;
-        --muted: #62665e;
-        --line: #e1e4dc;
-        --wash: #f0f2eb;
-        --lime: #d4ef86;
-        --radius: 24px;
+        --ink: #13213f;
+        --muted: #52617b;
+        --line: #dae2ef;
+        --wash: #f1f6ff;
+        --blue: #2454dd;
+        --accent: #c8ddff;
+        --radius: 18px;
       }
       *,
       *::before,
@@ -122,11 +123,11 @@
       }
       a:focus-visible,
       button:focus-visible {
-        outline: 3px solid #567b17;
+        outline: 3px solid var(--blue);
         outline-offset: 5px;
       }
       ::selection {
-        background: var(--lime);
+        background: var(--accent);
         color: var(--ink);
       }
       img {
@@ -137,7 +138,7 @@
         display: none !important;
       }
       .container {
-        width: min(1240px, calc(100% - 96px));
+        width: min(1160px, calc(100% - 96px));
         margin-inline: auto;
       }
       .icon {
@@ -182,7 +183,7 @@
         border-bottom: 1px solid var(--line);
       }
       .header-inner {
-        min-height: 88px;
+        min-height: 76px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -198,39 +199,53 @@
         white-space: nowrap;
       }
       .brand-mark {
-        width: 30px;
-        height: 30px;
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 32px;
+        color: white;
+        background: var(--blue);
+        border-radius: 7px;
+        font: bold 19px/1 monospace;
+        letter-spacing: -1px;
       }
       .nav {
         display: flex;
         align-items: center;
-        gap: 32px;
-        font-size: 14px;
+        gap: clamp(16px, 2.2vw, 32px);
+        font-size: 15px;
         font-weight: 540;
       }
       .nav a {
         padding-block: 12px;
       }
       .nav a:hover {
-        color: #567b17;
+        color: var(--blue);
       }
-      .nav .nav-github {
+      .nav .nav-github,
+      .nav .nav-stats {
         display: inline-flex;
         gap: 7px;
         align-items: center;
-        border: 1px solid var(--line);
-        border-radius: 100px;
-        padding: 9px 18px;
-        margin-left: 6px;
       }
-      .nav-github .icon {
+      .nav .nav-github {
+        background: var(--ink);
+        color: white;
+        padding: 9px 17px;
+        border-radius: 9px;
+      }
+      .nav .nav-github:hover {
+        color: white;
+        background: var(--blue);
+      }
+      .nav .icon {
         width: 16px;
         height: 16px;
       }
       .menu-toggle {
         display: none;
         border: 1px solid var(--line);
-        border-radius: 100px;
+        border-radius: 10px;
         background: white;
         padding: 8px 14px;
         font-size: 14px;
@@ -239,36 +254,85 @@
         min-height: 44px;
       }
       .hero {
-        padding-block: 88px 82px;
+        background: linear-gradient(105deg, #f7faff, #edf4ff);
+        position: relative;
+        isolation: isolate;
+        border-bottom: 1px solid var(--line);
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: radial-gradient(#90ace1 0.85px, transparent 1px) 0 0 / 17px 17px;
+        opacity: .52;
+        mask-image: linear-gradient(90deg, transparent 38%, black 74%, transparent 110%);
+      }
+      .hero-inner {
+        display: grid;
+        grid-template-columns: 54% 46%;
+        align-items: center;
+        padding-block: clamp(54px, 5vw, 78px);
+      }
+      .identity {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        line-height: 1.45;
+      }
+      .identity img {
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 0 0 3px white, 0 2px 9px #22396328;
+      }
+      .identity-name {
+        font-size: 16px;
+        font-weight: 720;
+      }
+      .identity-role {
+        font-size: 13px;
+        color: var(--muted);
       }
       .hero h1 {
-        font-size: clamp(64px, 7.5vw, 104px);
-        line-height: 1.035;
-        font-weight: 680;
-        letter-spacing: -5.5px;
+        font-size: clamp(40px, 5.1vw, 70px);
+        letter-spacing: -.055em;
+        font-weight: 780;
+        line-height: 1.065;
+        margin: 22px 0;
       }
       .hero h1 span {
         display: block;
-      }
-      .hero h1 .secondary {
-        color: #70766b;
-      }
-      .hero-bottom {
-        margin-top: 38px;
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        gap: 40px;
+        color: var(--blue);
       }
       .hero-description {
-        font-size: 19px;
         color: var(--muted);
-        line-height: 1.8;
+        font-size: clamp(16px, 1.4vw, 18px);
         word-break: keep-all;
+        line-height: 1.75;
       }
-      .hero-description strong {
-        color: var(--ink);
-        font-weight: 600;
+      .hero-art {
+        width: 100%;
+        max-width: 516px;
+        justify-self: center;
+        height: auto;
+        image-rendering: pixelated;
+      }
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
+      }
+      .hero-actions .button {
+        font-size: 15px;
+        padding: 14px 21px;
+      }
+      .hero-actions .button-dark {
+        background: var(--blue);
+        box-shadow: 0 4px 10px #2454dd21;
+      }
+      .hero-actions .button-dark:hover {
+        background: #173fae;
       }
       .button {
         display: inline-flex;
@@ -278,7 +342,7 @@
         min-height: 48px;
         padding: 13px 22px;
         border: 1px solid transparent;
-        border-radius: 100px;
+        border-radius: 10px;
         font-size: 14px;
         font-weight: 600;
         line-height: 1.4;
@@ -294,41 +358,26 @@
         color: white;
       }
       .button-dark:hover {
-        background: #3d4535;
+        background: #173fae;
       }
-      .button-lime {
-        background: var(--lime);
+      .button-light {
+        background: var(--accent);
         color: var(--ink);
       }
-      .button-lime:hover {
-        background: #e1f8a5;
+      .button-light:hover {
+        background: #e7f1ff;
       }
-      .hero .button {
-        margin-top: 24px;
+      .hero-actions .button-outline {
+        background: white;
+        border-color: #becce2;
       }
-      .identity {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        padding-bottom: 4px;
-        flex-shrink: 0;
+      .hero-actions .button-outline:hover {
+        border-color: var(--blue);
+        color: var(--blue);
       }
-      .identity img {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        object-fit: cover;
-        filter: grayscale(1);
-      }
-      .identity-name {
-        font-size: 15px;
-        font-weight: 650;
-        margin-bottom: 3px;
-      }
-      .identity-role {
-        font-size: 12px;
-        color: var(--muted);
-        line-height: 1.7;
+      #projects {
+        border: none;
+        padding-top: 52px;
       }
       .section {
         padding-block: 68px 76px;
@@ -342,18 +391,26 @@
         margin-bottom: 32px;
       }
       .eyebrow {
-        display: block;
-        font-size: 11px;
-        letter-spacing: 1.8px;
-        font-weight: 650;
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        font: 650 12px/1.4 ui-monospace, monospace;
+        letter-spacing: 1.3px;
         text-transform: uppercase;
-        margin-bottom: 13px;
-        color: var(--muted);
+        margin-bottom: 10px;
+        color: var(--blue);
+      }
+      .eyebrow::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        background: currentColor;
+        box-shadow: 3px 3px 0 var(--accent);
       }
       .section h2 {
-        font-size: 40px;
-        letter-spacing: -1.8px;
-        font-weight: 650;
+        font-size: 36px;
+        letter-spacing: -1.5px;
+        font-weight: 730;
       }
       .section-intro {
         font-size: 15px;
@@ -398,8 +455,11 @@
         border-radius: var(--radius);
       }
       .main-project--dark {
-        background: #242b23;
+        background: #152443;
         color: #fff;
+      }
+      .main-project-preview:hover img {
+        transform: scale(1.025);
       }
       .main-project-preview {
         display: block;
@@ -409,6 +469,7 @@
         overflow: hidden;
       }
       .main-project-preview img {
+        transition: transform .28s ease;
         width: 100%;
         height: 100%;
         object-fit: cover;
@@ -422,7 +483,7 @@
       }
       .project-kicker {
         margin-bottom: 12px;
-        color: var(--muted);
+        color: var(--blue);
         font-size: 11px;
         font-weight: 600;
         letter-spacing: 1px;
@@ -452,10 +513,10 @@
       .main-project--dark .main-project-description,
       .main-project--dark .project-meta,
       .main-project--dark .project-credit {
-        color: #c5cdbf;
+        color: #c5d5f2;
       }
       .main-project--dark a:focus-visible {
-        outline-color: var(--lime);
+        outline-color: var(--accent);
       }
       .project-credit {
         margin-top: 20px;
@@ -466,13 +527,17 @@
         text-decoration: underline;
         text-underline-offset: 3px;
       }
+      .reference-card:hover {
+        border-color: #94b2f5;
+      }
       .reference-card {
         display: flex;
         flex-direction: column;
         min-width: 0;
         padding: 28px 30px;
         border: 1px solid var(--line);
-        border-radius: 18px;
+        border-radius: var(--radius);
+        background: linear-gradient(130deg, var(--wash), white 70%);
       }
       .reference-card h3 {
         font-size: 25px;
@@ -500,7 +565,7 @@
       }
       .filter {
         border: 1px solid var(--line);
-        border-radius: 100px;
+        border-radius: 10px;
         background: white;
         padding: 9px 16px;
         min-height: 44px;
@@ -509,8 +574,8 @@
         line-height: 1.4;
       }
       .filter[aria-pressed="true"] {
-        background: var(--ink);
-        border-color: var(--ink);
+        background: var(--blue);
+        border-color: var(--blue);
         color: white;
       }
       .filter:hover {
@@ -564,8 +629,9 @@
         gap: 18px;
       }
       .project .text-link {
-        min-height: 36px;
-        font-size: 12px;
+        min-height: 40px;
+        color: var(--blue);
+        font-size: 14px;
       }
       .fork-note {
         font-size: 12px;
@@ -666,7 +732,7 @@
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: #577c27;
+        background: #159471;
       }
       .expertise {
         margin-top: 48px;
@@ -703,7 +769,7 @@
         transition: color 0.18s;
       }
       .writing-link:hover {
-        color: #54761f;
+        color: var(--blue);
       }
       .writing-link.is-record:hover {
         color: inherit;
@@ -765,7 +831,7 @@
         margin-top: 16px;
       }
       .footer {
-        border-top: 1px solid #dce0d4;
+        border-top: 1px solid var(--line);
         background: var(--wash);
       }
       .footer-inner {
@@ -789,31 +855,18 @@
       .footer a:hover {
         color: var(--ink);
       }
-      @media (min-width: 1440px) {
-        .hero {
-          padding-top: 96px;
-        }
-      }
       @media (max-width: 1024px) {
         .container {
           width: calc(100% - 64px);
         }
-        .hero h1 {
-          font-size: clamp(62px, 8.3vw, 90px);
-          letter-spacing: -4px;
-        }
-        .hero-bottom {
-          align-items: center;
+        .hero-description br {
+          display: none;
         }
         .hero-description {
-          font-size: 17px;
+          max-width: 94%;
         }
-        .identity {
-          gap: 12px;
-        }
-        .identity img {
-          width: 52px;
-          height: 52px;
+        .nav {
+          font-size: 14px;
         }
         .main-project-preview {
           margin: 20px 20px 0;
@@ -851,10 +904,6 @@
         .brand {
           font-size: 19px;
         }
-        .brand-mark {
-          width: 26px;
-          height: 26px;
-        }
         .nav {
           width: 100%;
           flex-wrap: wrap;
@@ -876,50 +925,36 @@
           display: flex;
           padding-top: 8px;
         }
-        .hero {
-          padding-block: 56px 50px;
+        .hero-inner {
+          grid-template-columns: 1fr;
+          padding-block: 40px 26px;
+          gap: 24px;
+        }
+        .hero::before {
+          mask-image: linear-gradient(transparent 48%, black);
         }
         .hero h1 {
-          font-size: clamp(41px, 8.7vw, 66px);
-          letter-spacing: -2.5px;
-          line-height: 1.1;
-        }
-        .hero-bottom {
-          margin-top: 25px;
-          align-items: flex-start;
-          flex-direction: column;
-          gap: 30px;
+          font-size: clamp(35px, 10.05vw, 60px);
+          margin: 20px 0 16px;
         }
         .hero-description {
-          font-size: 16px;
+          max-width: 460px;
         }
-        .hero-description br {
-          display: none;
+        .hero-actions {
+          margin-top: 22px;
+          gap: 10px;
         }
-        .hero .button {
-          margin-top: 20px;
+        .hero-actions .button {
+          padding: 12px 15px;
+          font-size: 14px;
+          gap: 9px;
         }
-        .identity {
-          padding-top: 22px;
-          border-top: 1px solid var(--line);
-          width: 100%;
+        .hero-art {
+          width: min(94%, 410px);
+          justify-self: center;
         }
-        .identity img {
-          width: 46px;
-          height: 46px;
-        }
-        .identity-name {
-          font-size: 13px;
-        }
-        .identity-role {
-          font-size: 12px;
-        }
-        .identity-role br {
-          display: none;
-        }
-        .identity-role span {
-          display: block;
-          margin-left: 0;
+        #projects {
+          padding-top: 38px;
         }
         .section {
           padding-block: 44px 48px;
@@ -938,7 +973,7 @@
           font-size: 14px;
         }
         .eyebrow {
-          font-size: 10px;
+          font-size: 12px;
           margin-bottom: 11px;
         }
         .main-projects,
@@ -1081,16 +1116,14 @@
           width: calc(100% - 32px);
         }
         .hero h1 {
-          font-size: 36px;
-          letter-spacing: -2px;
+          font-size: 9.9vw;
         }
-        .identity-role span {
-          display: block;
-          margin-left: 0;
+        .hero-actions .button {
+          padding-inline: 10px;
+          gap: 5px;
         }
-        .project-top {
-          flex-direction: column;
-          gap: 3px;
+        .footer-links {
+          gap: 14px;
         }
         .experience-heading {
           flex-direction: column;
@@ -1111,7 +1144,7 @@
           transform: none;
         }
       }
-          .reference-links { font-size: 0.9rem; margin-top: 0.5rem; }
+      .reference-links { font-size: 0.9rem; margin-top: 0.5rem; }
       .reference-links a { text-decoration: underline; text-underline-offset: 3px; }
     </style>
   </head>
@@ -1136,20 +1169,9 @@
     </svg>
     <header class="header">
       <div class="container header-inner">
-        <a class="brand" href="#main" aria-label="Oh Junseok 홈">
-          <svg
-            class="brand-mark"
-            viewBox="0 0 32 32"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M16 2v28M2 16h28M6.1 6.1l19.8 19.8M6.1 25.9 25.9 6.1"
-              stroke="currentColor"
-              stroke-width="3.4"
-            />
-          </svg>
-          junseok oh.
+        <a class="brand" href="#main" aria-label="Junseok Oh 홈">
+          <span class="brand-mark" aria-hidden="true">&gt;_</span>
+          Junseok Oh
         </a>
         <button
           class="menu-toggle"
@@ -1161,9 +1183,15 @@
           <svg class="icon" aria-hidden="true"><use href="#menu-icon" /></svg>
         </button>
         <nav id="navigation" class="nav" aria-label="메인 메뉴">
-          <a href="#projects">Projects</a>
-          <a href="#benchmarks">Benchmarks</a><a href="#about">About</a
-          ><a href="#writing">Writing &amp; Talks</a>
+          <a href="#projects">프로젝트</a>
+          <a href="#benchmarks">벤치마크</a>
+          <a href="#about">소개</a>
+          <a href="#writing">글과 발표</a>
+          <a href="/stats.html" class="nav-stats">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20V11m7 9V4m7 16v-7" stroke-width="3" />
+            </svg>방문 통계
+          </a>
           <a
             class="nav-github"
             href="https://github.com/Atom-oh"
@@ -1177,41 +1205,38 @@
       </div>
     </header>
     <main id="main">
-      <section class="hero container" aria-labelledby="hero-title">
-        <h1 id="hero-title" lang="en">
-          <span>Cloud architect.</span
-          ><span class="secondary">Hands-on builder.</span>
-        </h1>
-        <div class="hero-bottom">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero-inner">
           <div>
+            <a class="identity" href="#about">
+              <img src="assets/img/me.jpg" width="48" height="48" alt="" />
+              <div>
+                <p class="identity-name">오준석 · Oh Junseok</p>
+                <p class="identity-role">Sr. Solutions Architect @ AWS · Seoul</p>
+              </div>
+            </a>
+            <h1 id="hero-title" lang="en">
+              Cloud architect.
+              <span>Hands-on builder.</span>
+            </h1>
             <p class="hero-description">
-              <strong>안녕하세요, 오준석입니다.</strong> Kubernetes와 AWS 운영에
-              집중하며,<br />실무에 쓸 수 있는 가이드, 도구, 벤치마크를
-              나눕니다.
+              AWS와 Kubernetes를 직접 설계하고 운영하며 얻은 경험을<br />
+              가이드와 도구, 벤치마크로 나눕니다.
             </p>
-            <a class="button button-dark" href="#projects"
-              >프로젝트 둘러보기
-              <svg class="icon" aria-hidden="true">
-                <use href="#arrow-down" /></svg
-            ></a>
-          </div>
-          <div class="identity">
-            <img
-              src="assets/img/me.jpg"
-              alt="오준석"
-              width="64"
-              height="64"
-              fetchpriority="high"
-            />
-            <div>
-              <p class="identity-name">오준석 · Oh Junseok</p>
-              <p class="identity-role">
-                Sr. Solutions Architect @ AWS<br /><span
-                  >Seoul, South Korea</span
-                >
-              </p>
+            <div class="hero-actions">
+              <a class="button button-dark" href="#projects">
+                프로젝트 둘러보기
+                <svg class="icon" aria-hidden="true"><use href="#arrow-down" /></svg>
+              </a>
+              <a class="button button-outline" data-project="tech-blog"
+                href="https://blog.atomai.click/" target="_blank" rel="noopener">
+                기술 블로그
+                <svg class="icon" aria-hidden="true"><use href="#arrow-up-right" /></svg>
+              </a>
             </div>
           </div>
+          <img class="hero-art" src="assets/img/cloud-workstation.png"
+            alt="" width="258" height="186" fetchpriority="high" />
         </div>
       </section>
       <section
@@ -1221,8 +1246,8 @@
       >
         <div class="section-top">
           <div>
-            <span class="eyebrow">Main projects</span>
-            <h2 id="projects-title">지금, 가장 집중하는 작업.</h2>
+            <span class="eyebrow">Featured projects</span>
+            <h2 id="projects-title">대표 프로젝트</h2>
           </div>
           <p class="section-intro">
             Kubernetes를 깊이 이해하는 문서와<br />AWS를 더 잘 운영하기 위한
@@ -1233,7 +1258,7 @@
           <article class="main-project" data-project="kubernetes-docs">
             <a
               class="main-project-preview"
-              href="https://www.atomai.click/kubernetes-docs/ko/"
+              href="https://docs.atomai.click/kubernetes-docs/ko/"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -1247,7 +1272,7 @@
             </a>
             <div class="main-project-body">
               <p class="project-kicker">Cloud Native Guidebook</p>
-              <h3>kubernetes-docs</h3>
+              <h3>Kubernetes Docs</h3>
               <p class="main-project-description">
                 Linux와 컨테이너 기초부터 Kubernetes, Amazon EKS, 네트워킹과
                 AI/ML 운영까지. 실무에서 반복해 참고할 수 있도록 문서와 실습을
@@ -1257,7 +1282,7 @@
               <div class="project-actions">
                 <a
                   class="button button-dark"
-                  href="https://www.atomai.click/kubernetes-docs/ko/"
+                  href="https://docs.atomai.click/kubernetes-docs/ko/"
                   target="_blank"
                   rel="noopener noreferrer"
                   >가이드북 읽기
@@ -1293,7 +1318,7 @@
             </a>
             <div class="main-project-body">
               <p class="project-kicker">AWS &amp; Kubernetes Operations</p>
-              <h3>awsops</h3>
+              <h3>AWSops</h3>
               <p class="main-project-description">
                 AWS와 Kubernetes의 자원·비용·운영 지표를 한곳에서 살펴보고, AI
                 에이전트와 함께 인프라를 분석하는 운영 대시보드입니다. 실제
@@ -1311,7 +1336,7 @@
               </p>
               <div class="project-actions">
                 <a
-                  class="button button-lime"
+                  class="button button-light"
                   href="https://www.atomai.click/awsops/"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -1350,7 +1375,7 @@
         <div class="section-top">
           <div>
             <span class="eyebrow">Benchmark references</span>
-            <h2 id="benchmarks-title">기술 선택을 위한 벤치마크.</h2>
+            <h2 id="benchmarks-title">벤치마크</h2>
           </div>
           <p class="section-intro">
             인스턴스 성능과 모델의 품질·비용을 비교할 때<br />참고할 수 있는
@@ -1428,7 +1453,7 @@
         <div class="section-top explorer-head">
           <div>
             <span class="eyebrow">More projects</span>
-            <h2 id="explore-title">더 살펴볼 프로젝트.</h2>
+            <h2 id="explore-title">프로젝트 탐색</h2>
           </div>
           <a
             class="text-link"
@@ -2036,7 +2061,7 @@
         <div class="section-top">
           <div>
             <span class="eyebrow">Writing &amp; talks</span>
-            <h2 id="writing-title">배운 것은, 함께 나눕니다.</h2>
+            <h2 id="writing-title">글과 발표</h2>
           </div>
           <p class="section-intro">
             현장에서 얻은 경험을 발표와 글로 정리합니다.
@@ -2118,7 +2143,7 @@
             <a
               class="writing-link"
               data-project="kubernetes-docs"
-              href="https://www.atomai.click/kubernetes-docs/ko/"
+              href="https://docs.atomai.click/kubernetes-docs/ko/"
               target="_blank"
               rel="noopener noreferrer"
               ><span class="writing-type">Guidebook</span>
