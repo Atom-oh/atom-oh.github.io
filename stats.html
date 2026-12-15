@@ -15,7 +15,7 @@
 <body>
 <header><div class="wrap head">
   <a href="/" class="brand"><span aria-hidden="true" class="mark"><i></i><i></i><i></i></span>Oh Junseok</a>
-  <nav aria-label="통계 섹션"><a href="#summary">개요</a><a href="#comparison">사이트 비교</a><a href="#docs-report">Docs 분석</a><a href="#gateway">대문 행동</a><a href="#popular">인기 경로</a></nav>
+  <nav aria-label="통계 섹션"><a href="#summary">개요</a><a href="#comparison">사이트 비교</a><a href="#docs-report">Docs 분석</a><a href="#blog-report">기술 블로그</a><a href="#gateway">대문 행동</a><a href="#popular">인기 경로</a></nav>
 </div></header>
 <main class="wrap" id="summary">
   <div class="heading">
@@ -56,7 +56,7 @@
           <tbody id="sites"></tbody>
         </table>
       </div>
-      <p class="note">사이트 이름을 선택하면 유입 경로를 볼 수 있습니다. RUM은 2026년 12월 14일부터 브라우저에서 수집한 조회와 행동이며 스크립트를 실행하지 않는 봇은 제외됩니다. – 표시는 측정값이 없는 항목입니다.</p>
+      <p class="note">사이트 이름을 선택하면 유입 경로를 볼 수 있습니다. 브라우저 행동 통계(RUM)는 2026년 12월 14일, 기술 블로그는 12월 15일부터 수집합니다. 스크립트를 실행하지 않는 봇은 제외됩니다. – 표시는 측정값이 없는 항목입니다.</p>
       <details class="note"><summary>지표 설명</summary>www 유입은 이전 사이트가 www.atomai.click인 조회입니다. 도달 깊이는 화면에 보인 가장 아래 지점이 전체 페이지에서 차지하는 위치의 평균입니다. LCP p75는 화면에서 가장 큰 콘텐츠가 표시되기까지 걸린 시간의 75번째 백분위입니다.</details>
       <p class="note">GA4와 RUM은 태그가 적용된 페이지 범위가 다릅니다. Presentation은 일부 발표 자료만 각 지표에 포함되며, LLM Benchmark는 번역·FinQA·TAT-QA 대시보드에서 RUM만 수집합니다.</p>
       <p id="rum-status" class="note" role="status"></p>
@@ -69,7 +69,11 @@
         <p class="note" id="sample"></p>
       </div>
       <section class="page-log" id="docs-report">
-        <h2 style="margin-top:0">Kubernetes Docs · 경로별 방문과 행동</h2>
+        <div id="blog-report" class="doc-controls">
+          <h2 style="margin:0 auto 0 0">경로별 방문과 행동</h2>
+          <a href="#docs-report">Kubernetes Docs</a>
+          <a href="#blog-report">기술 블로그</a>
+        </div>
         <div class="stat-grid">
           <div class="stat-card"><div class="lbl">RUM 조회</div><div class="val" id="doc-views">–</div></div>
           <div class="stat-card"><div class="lbl">사용자 추정</div><div class="val" style="color:#52dfb4" id="doc-human">–</div></div>
@@ -77,7 +81,7 @@
           <div class="stat-card"><div class="lbl">판단 보류</div><div class="val" id="doc-unknown">–</div></div>
         </div>
         <p class="note">최근 28일의 RUM 조회 단위 추정치입니다. 자동화 브라우저나 크롤러 신호를 우선 분류하고, 그 외 브라우저 입력이 관측된 조회를 사용자로 추정합니다. 신호가 없는 조회는 보류합니다. 스크립트를 실행하지 않는 봇은 집계되지 않습니다.</p>
-        <p class="note">2026년 12월 14일부터 경로와 행동을 수집합니다. 도입 전 조회는 ‘경로 미수집’과 ‘판단 보류’에 포함됩니다. 경로별 GA4 참여 세션은 봇 판정에 사용하지 않습니다.</p>
+        <p class="note" id="doc-scope">2026년 12월 14일부터 경로와 행동을 수집합니다. 도입 전 조회는 ‘경로 미수집’과 ‘판단 보류’에 포함됩니다. 경로별 GA4 참여 세션은 봇 판정에 사용하지 않습니다.</p>
         <div class="doc-controls">
           <input type="search" id="doc-query" placeholder="경로 검색 (예: /ko/, istio)" aria-label="문서 경로 검색">
           <select id="doc-filter" aria-label="조회 유형">
@@ -93,7 +97,7 @@
         <p id="doc-status" role="status" class="note"></p>
         <div style="overflow-x:auto">
           <table>
-            <thead><tr><th>문서 경로</th><th class="num">GA4 조회</th><th class="num">참여 세션</th><th class="num">RUM 조회</th><th class="num">사용자 추정</th><th class="num">봇 의심</th><th class="num">보류</th></tr></thead>
+            <thead><tr><th id="doc-column">문서 경로</th><th class="num">GA4 조회</th><th class="num">참여 세션</th><th class="num">RUM 조회</th><th class="num">사용자 추정</th><th class="num">봇 의심</th><th class="num">보류</th></tr></thead>
             <tbody id="doc-rows"></tbody>
           </table>
         </div>

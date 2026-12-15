@@ -3,11 +3,12 @@
   const home = host === "www.atomai.click";
   const benchmark = host === "benchmark.aws.atomai.click";
   const kubernetes = host === "docs.atomai.click";
+  const blog = host === "blog.atomai.click";
   const docs = ["docs.atomai.click", "skills.atomai.click"].includes(host);
   function inScope() {
     if (home) return ["/", "/index.html"].includes(location.pathname);
     if (host === "inferplane.github.io") return location.pathname.startsWith("/llm-benchmark/");
-    return docs || benchmark || host === "presentation.atomai.click";
+    return blog || docs || benchmark || host === "presentation.atomai.click";
   }
 
   function enabled() {
@@ -53,10 +54,11 @@
   function pageView(source) {
     actions.clear();
     const fields = {};
-    if (kubernetes) {
+    if (kubernetes || blog) {
       // Only public document slugs. Exclude query, fragment and encoded input.
-      const path = location.pathname;
-      if (path.length <= 256 && /^\/kubernetes-docs\/(?:[a-zA-Z0-9_-]+\/)*(?:[a-zA-Z0-9_-]+(?:\.html)?)?$/.test(path)) {
+      const path = blog ? location.pathname.replace(/index\.html$/, "") : location.pathname;
+      const valid = blog ? /^\/(?:[a-z0-9-]+\/)?$/ : /^\/kubernetes-docs\/(?:[a-zA-Z0-9_-]+\/)*(?:[a-zA-Z0-9_-]+(?:\.html)?)?$/;
+      if (path.length <= 256 && valid.test(path)) {
         fields.path = path;
       }
       fields.automated = navigator.webdriver === true;
@@ -69,7 +71,7 @@
   }
   pageView(source());
 
-  if (kubernetes) {
+  if (kubernetes || blog) {
     // At most one signal per action type per view, including long documents.
     function record(event, action) {
       if (!event.isTrusted || document.hidden || actions.has(action)) return;
@@ -89,7 +91,7 @@
     document.addEventListener("auxclick", click, true);
     document.addEventListener("copy", event => record(event, "copy"), true);
     document.addEventListener("keydown", event => {
-      if (event.key === "k" && (event.ctrlKey || event.metaKey)) record(event, "search");
+      if (kubernetes && event.key === "k" && (event.ctrlKey || event.metaKey)) record(event, "search");
       else if (["PageUp", "PageDown", "ArrowDown", "ArrowUp", " "].includes(event.key)) record(event, "scroll_input");
     }, true);
     for (const name of ["wheel", "touchmove"]) {
@@ -181,7 +183,7 @@
     visibleSince = performance.now();
     updateDepth();
     if (!home) return;
-    for (const card of document.querySelectorAll("article[data-project]")) {
+    for (const card of document.querySelectorAll('article[data-project], a[data-project="tech-blog"]')) {
       if (!seen.has(card.dataset.project)) impressions?.observe(card);
     }
   }
@@ -201,7 +203,7 @@
   document.addEventListener("visibilitychange", () => document.hidden ? pause() : resume());
   resume();
 
-  // New view per route. Only Kubernetes Docs reports a validated path.
+  // New view per route for single-page navigation.
   if (docs || benchmark) {
     const route = () => benchmark ? location.hash || "#overview" : location.pathname;
     let previous = route();

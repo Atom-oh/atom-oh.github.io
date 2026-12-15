@@ -15,7 +15,16 @@ function createDocsReport(el) {
   function detail(row) {
     el("doc-detail").hidden = !row;
     if (!row) return;
-    el("doc-path").textContent = label(row.path);
+    const heading = el("doc-path");
+    heading.textContent = label(row.path);
+    if (row.title) {
+      const link = document.createElement("a");
+      link.href = "https://blog.atomai.click" + row.path;
+      link.textContent = row.title + " ↗";
+      link.target = "_blank";
+      link.rel = "noopener";
+      heading.replaceChildren(link);
+    }
     const info = [];
     if (row.sessions) {
       const rate = (row.engaged / row.sessions * 100).toFixed(1);
@@ -50,7 +59,10 @@ function createDocsReport(el) {
     const query = el("doc-query").value.trim().toLowerCase();
     const filter = el("doc-filter").value;
     const sort = el("doc-sort").value;
-    const matches = paths.filter(row => label(row.path).toLowerCase().includes(query) && (!filter || row[filter]));
+    const matches = paths.filter(row => {
+      const text = label(row.path) + " " + (row.title || "");
+      return text.toLowerCase().includes(query) && (!filter || row[filter]);
+    });
     matches.sort((a,b) => (b[sort] || 0) - (a[sort] || 0) || (b.ga || 0) - (a.ga || 0) ||
       label(a.path).localeCompare(label(b.path)));
     if (offset >= matches.length) offset = 0;
@@ -62,7 +74,7 @@ function createDocsReport(el) {
       const tr = body.insertRow();
       const button = document.createElement("button");
       button.className = "doc-link";
-      button.textContent = label(row.path).replace(/^\/kubernetes-docs\//, "/");
+      button.textContent = row.title || label(row.path).replace(/^\/kubernetes-docs\//, "/");
       button.setAttribute("aria-pressed", String(row.path === selected));
       button.onclick = () => {
         selected = row.path;
@@ -82,8 +94,8 @@ function createDocsReport(el) {
     el("doc-prev").disabled = offset === 0;
     el("doc-next").disabled = offset + pageSize >= matches.length;
     el("doc-count").textContent = matches.length
-      ? `${format(matches.length)}개 항목 중 ${offset+1}–${offset+page.length} · 경로를 선택하면 아래에 상세 표시`
-      : "표시할 경로가 없습니다.";
+      ? `${format(matches.length)}개 항목 중 ${offset+1}–${offset+page.length} · 항목을 선택하면 아래에 상세 통계가 표시됩니다.`
+      : "표시할 항목이 없습니다.";
   }
 
   function update(source, data) {
@@ -113,6 +125,10 @@ function createDocsReport(el) {
   return {
     update,
     reset() {
+      offset = 0;
+      selected = undefined;
+      el("doc-query").value = "";
+      el("doc-filter").value = "";
       sources.ga = undefined;
       update("rum", undefined);
     },

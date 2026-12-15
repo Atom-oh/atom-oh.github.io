@@ -1,7 +1,11 @@
 const el = id => document.getElementById(id);
 const docsReport = createDocsReport(el);
+const pageTraffic = {};
+const docsScope = el("doc-scope").textContent;
+let readingSite;
 const sites = [
   ["home", "대문", "www.atomai.click"],
+  ["tech-blog", "기술 블로그", "blog.atomai.click"],
   ["kubernetes-docs", "Kubernetes Docs", "docs.atomai.click"],
   ["aws-ec2-benchmark", "EC2 Benchmark", "benchmark.aws.atomai.click"],
   ["llm-benchmark", "LLM Benchmark", "inferplane.github.io"],
@@ -32,6 +36,7 @@ function renderSites() {
     button.setAttribute("aria-pressed", String(selected === id));
     button.onclick = () => {
       selected = id;
+      if (id === "tech-blog" || id === "kubernetes-docs") showPages(id === "tech-blog" ? "blog" : "docs");
       const url = new URL(location.href);
       url.searchParams.set("site", id);
       history.replaceState(null, "", url);
@@ -76,8 +81,35 @@ function fillTable(id, rows, numericStart) {
   }
 }
 
+function showPages(name) {
+  if (readingSite === name) return;
+  readingSite = name;
+  const blog = name === "blog";
+  for (const link of el("blog-report").querySelectorAll("a")) {
+    link.setAttribute("aria-current", String(link.hash === "#" + name + "-report"));
+  }
+  el("doc-column").textContent = blog ? "글 제목" : "문서 경로";
+  el("doc-query").placeholder = blog ? "글 제목 또는 경로 검색" : "경로 검색 (예: /ko/, istio)";
+  el("doc-query").setAttribute("aria-label", el("doc-query").placeholder);
+  el("doc-scope").textContent = blog
+    ? "2026년 12월 15일부터 행동을 수집합니다. GA4는 같은 글의 기본 주소와 index.html 주소를 합산합니다. 글 제목을 선택하면 아래에서 원문과 상세 통계를 볼 수 있습니다."
+    : docsScope;
+  docsReport.reset();
+  docsReport.update("ga", pageTraffic[name]);
+  docsReport.update("rum", blog ? activity.articles : activity.documents);
+}
+
+function syncPages() {
+  if (location.hash === "#blog-report") showPages("blog");
+  if (location.hash === "#docs-report") showPages("docs");
+}
+window.addEventListener("hashchange", syncPages);
+for (const link of document.querySelectorAll('a[href="#blog-report"], a[href="#docs-report"]')) {
+  link.addEventListener("click", () => showPages(link.hash === "#blog-report" ? "blog" : "docs"));
+}
+
 function renderRum(data) {
-  docsReport.update("rum", data.documents);
+  docsReport.update("rum", readingSite === "blog" ? data.articles : data.documents);
   activity = data;
   el("rum").hidden = !data.views;
   renderSites();
@@ -205,7 +237,7 @@ function renderOverview(data, updated) {
   fillTable("page-log-body", data.topPages.map(row => [row.site, row.path, unit(row.views)]), 2);
 }
 
-const reports = {overview:"GA4", rum:"RUM", docs:"Docs 경로"};
+const reports = {overview:"GA4", rum:"RUM", docs:"Docs 경로", blog:"기술 블로그"};
 const states = {};
 async function loadReport(name) {
   try {
@@ -221,7 +253,10 @@ async function loadReport(name) {
     const {data, updated, stale} = await response.json();
     if (name === "overview") renderOverview(data, updated);
     if (name === "rum") renderRum(data);
-    if (name === "docs") docsReport.update("ga", data);
+    if (name === "docs" || name === "blog") {
+      pageTraffic[name] = data;
+      if (readingSite === name) docsReport.update("ga", data);
+    }
     states[name] = (stale ? updated.slice(5,16).replace("T"," ") + " (이전 집계)" : updated.slice(11,16));
   } catch {
     states[name] = "조회 실패";
@@ -229,8 +264,12 @@ async function loadReport(name) {
       gaLoading = false;
       if (!daily.length) el("trend-value").textContent = "GA4를 불러오지 못했습니다.";
       renderSites();
+    } else if (name === "rum") {
+      activity.documents = activity.articles = null;
+      docsReport.update("rum", null);
     } else {
-      docsReport.update(name === "rum" ? "rum" : "ga", null);
+      pageTraffic[name] = null;
+      if (readingSite === name) docsReport.update("ga", null);
     }
   }
   el("status").textContent = "갱신 · " + Object.entries(reports).map(([key,label]) => label + " " + states[key]).join("   ·   ");
@@ -247,5 +286,6 @@ async function refreshDashboard() {
 }
 
 el("refresh-btn").onclick = refreshDashboard;
-docsReport.reset();
+syncPages();
+if (!readingSite) showPages(selected === "tech-blog" ? "blog" : "docs");
 refreshDashboard();

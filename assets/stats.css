@@ -1,4 +1,8 @@
   #docs-report{font-variant-numeric:tabular-nums}
+  #blog-report a{border:1px solid var(--border);padding:7px 12px;border-radius:8px}
+  #blog-report [aria-current=true]{color:var(--accent);background:#22383e}
+  #doc-path a{color:var(--accent);text-decoration:underline}
+  #doc-rows .doc-link{line-height:1.5}
   #docs-report .stat-card{padding:.8rem}
   #docs-report .val{font-size:1.35rem}
   #docs-report .stat-grid{margin:.7rem 0}
@@ -94,7 +98,8 @@ tr:last-child td{border:none}
 footer{padding:24px 0 48px;color:var(--muted)}
 @media(max-width:800px){
   .head{flex-direction:column;align-items:flex-start;padding:14px 0}
-  nav{width:100%;gap:12px;overflow:auto;white-space:nowrap;font-size:13px}
+  nav{width:100%;gap:10px 15px;flex-wrap:wrap;justify-content:flex-start;font-size:13px}
+  #blog-report h2{width:100%}
   .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .stat-card,.page-log{padding:15px}
   .val{font-size:24px}
