@@ -25,6 +25,24 @@
   window.__atomRum = true;
   let view_id = crypto.randomUUID();
 
+  // Blog-only campaign values. Anything outside these lists, and the URL itself, is never sent.
+  const campaign = {
+    utm_source: ["youtube"],
+    utm_medium: ["video", "shorts"],
+    utm_campaign: ["curious_aurora", "curious_llm", "curious_s3"],
+  };
+  const videos = ["iqz_XZL9Qv8", "Rdt55Q13cl4", "S-9aSyWGRqg", "F8EOwz0s9sI"];
+  // ?atom_qa=1 marks this tab as verification traffic; ?atom_qa=0 clears it.
+  let qa = false;
+  if (blog) {
+    try {
+      const flag = new URLSearchParams(location.search).get("atom_qa");
+      if (flag === "1") sessionStorage.setItem("atom_qa", "1");
+      if (flag === "0") sessionStorage.removeItem("atom_qa");
+      qa = sessionStorage.getItem("atom_qa") === "1";
+    } catch {}
+  }
+
   function send(event, fields = {}) {
     if (!enabled()) return;
     fetch("https://stats-api.atomai.click/api/rum", {
@@ -63,6 +81,13 @@
       }
       fields.automated = navigator.webdriver === true;
     }
+    if (blog) {
+      if (qa) fields.qa = true;
+      const params = new URLSearchParams(location.search);
+      for (const [key, allowed] of Object.entries(campaign)) {
+        if (allowed.includes(params.get(key))) fields[key] = params.get(key);
+      }
+    }
     send("page_view", {
       ...fields,
       source,
@@ -72,18 +97,38 @@
   pageView(source());
 
   if (kubernetes || blog) {
-    // At most one signal per action type per view, including long documents.
-    function record(event, action) {
-      if (!event.isTrusted || document.hidden || actions.has(action)) return;
-      actions.add(action);
-      send("action", { action });
+    // At most one signal per action type (and destination) per view, including long documents.
+    function record(event, action, target) {
+      const key = target ? action + " " + target : action;
+      if (!event.isTrusted || document.hidden || actions.has(key) || actions.size >= 30) return;
+      actions.add(key);
+      send("action", target ? { action, target } : { action });
+    }
+    const article = url => url.pathname.replace(/index\.html$/, "");
+    function videoId(link) {
+      if (link.hostname === "youtu.be") return link.pathname.slice(1).replace(/\/$/, "");
+      if (!/^(www\.|m\.)?youtube\.com$/.test(link.hostname)) return;
+      if (link.pathname === "/watch") return new URLSearchParams(link.search).get("v");
+      return /^\/shorts\/([^/]+)\/?$/.exec(link.pathname)?.[1];
+    }
+    // Same-page section jumps, other articles and Curious Lab videos; everything else keeps its old class.
+    function blogLink(link) {
+      if (link.origin !== location.origin) {
+        const video = videoId(link);
+        return videos.includes(video) ? ["youtube", video] : undefined;
+      }
+      const path = article(link);
+      if (path === article(location)) return link.hash && !link.matches(".skip-link") ? ["toc"] : undefined;
+      if (/^\/(?!tags\/)[a-z0-9-]+\/$/.test(path)) return ["article_link", path];
     }
     function click(event) {
       if (event.type === "auxclick" && event.button !== 1) return;
       const target = event.target;
       const link = target.closest("a[href]");
+      const kind = blog && link && blogLink(link);
       if (target.closest(".DocSearch-Button, .VPNavBarSearch")) record(event, "search");
       else if (target.closest("button.copy")) record(event, "code_copy");
+      else if (kind) record(event, ...kind);
       else if (link) record(event, link.origin === location.origin ? "internal_link" : "outbound");
       else if (target.closest("button, [role=button]")) record(event, "button");
     }

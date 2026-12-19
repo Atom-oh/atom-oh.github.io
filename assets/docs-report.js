@@ -5,10 +5,14 @@ function createDocsReport(el) {
     internal_link: "내부 링크", outbound: "외부 링크", code_copy: "코드 복사 버튼",
     copied: "복사 이벤트", searches: "검색 열기", scroll_input: "스크롤 입력", buttons: "기타 버튼",
   };
+  // Blog-only link classes, collected from 2026-12-19.
+  const blogActions = {toc: "같은 글 목차·섹션 이동", article_link: "다른 글로 이동", youtube: "호기심연구소 영상"};
+  const campaignLabel = c => [c.utm_source, c.utm_medium, c.utm_campaign].filter(Boolean).join(" · ");
   const format = value => value == null ? "–" : value.toLocaleString("ko-KR");
   const label = path => path || "경로 미수집";
   const sources = {};
   let paths = [];
+  let titles = new Map();
   let offset = 0;
   let selected;
 
@@ -31,13 +35,27 @@ function createDocsReport(el) {
       info.push(`GA4 세션 ${format(row.sessions)}건 · 참여율 ${rate}% · 총 참여 시간 ${format(row.duration)}초`);
     }
     if (row.human) {
-      info.push(`사용자 추정 ${format(row.human)}회 중 오류 ${format(row.errors)}회`);
+      info.push(`사람 추정 조회 ${format(row.human)}회 중 오류 ${format(row.errors)}회`);
       if (row.measured) info.push(`체류 측정 ${format(row.measured)}건 · 평균 ${row.seconds}초 · 평균 도달 깊이 ${row.depth}%`);
     }
+    if (row.qa) info.push(`QA 조회 ${format(row.qa)}회는 제외`);
+    if (row.referred) info.push(`다른 글에서 이동해 온 조회 ${format(row.referred)}회`);
+    for (const c of row.campaigns || []) info.push(`${campaignLabel(c)} 유입 ${format(c.views)}회`);
     el("doc-metrics").textContent = info.join(" / ");
     el("doc-actions").replaceChildren();
+    const targets = el("doc-targets");
+    targets.replaceChildren();
+    for (const target of row.targets || []) {
+      const item = document.createElement("li");
+      const name = target.action === "youtube"
+        ? `호기심연구소 영상 ${target.label || target.target}`
+        : "글 " + (titles.get(target.target) || target.target);
+      item.textContent = `${name} · ${format(target.views)}회`;
+      targets.append(item);
+    }
+    targets.hidden = !targets.children.length;
     if (row.human) {
-      for (const [key, name] of Object.entries(actions)) {
+      for (const [key, name] of Object.entries(row.targets ? {...actions, ...blogActions} : actions)) {
         const item = document.createElement("div");
         const count = document.createElement("b");
         count.textContent = format(row[key]);
@@ -51,8 +69,9 @@ function createDocsReport(el) {
       }
     }
     el("doc-caption").textContent = row.human
-      ? "사용자 추정 조회에서 행동별로 한 번씩 셉니다. 한 조회에 여러 행동이 포함될 수 있습니다."
-      : "이 경로에서 사용자로 추정할 수 있는 입력 기록이 없습니다.";
+      ? "사람 추정 조회에서 행동별로 한 번씩 셉니다. 한 조회에 여러 행동이 포함될 수 있습니다." +
+        (row.targets ? " 이동한 글과 영상은 대상별로 조회당 한 번씩 셉니다." : "")
+      : "이 경로에서 사람으로 추정할 수 있는 입력 기록이 없습니다.";
   }
 
   function render() {
@@ -114,6 +133,11 @@ function createDocsReport(el) {
       el("doc-" + key).textContent = format(sources.rum?.reduce((sum,row) => sum + row[key], 0));
     }
     paths = [...merged.values()];
+    titles = new Map(paths.filter(row => row.title).map(row => [row.path, row.title]));
+    const rows = sources.rum || [];
+    const qa = rows.reduce((sum, row) => sum + (row.qa || 0), 0);
+    el("doc-excluded").hidden = !qa;
+    el("doc-excluded").textContent = `명시적 QA 조회 ${format(qa)}건은 위 수치의 사람 추정·체류·행동 지표에서 제외하고 RUM 조회에만 포함합니다.`;
     render();
   }
 
