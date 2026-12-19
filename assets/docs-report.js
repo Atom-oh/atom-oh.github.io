@@ -145,7 +145,7 @@ function createDocsReport(el) {
     const rows = sources.rum || [];
     const qa = rows.reduce((sum, row) => sum + (row.qa || 0), 0);
     el("doc-excluded").hidden = !qa;
-    el("doc-excluded").textContent = `운영자 검증(QA) 조회 ${format(qa)}회는 사람 추정·봇 의심·판단 보류와 체류·행동 지표에 넣지 않고 RUM 조회 합계에만 포함합니다.`;
+    el("doc-excluded").textContent = `운영자 검증(QA) 조회 ${format(qa)}회는 사람 추정·봇 의심·판단 보류와 체류·행동 지표에 넣지 않고 RUM 조회 수치에만 포함합니다.`;
     render();
   }
 
