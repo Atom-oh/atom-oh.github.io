@@ -1,3 +1,12 @@
+// Readable names for the allowlisted YouTube campaign values.
+const campaignNames = {
+  youtube: "YouTube", video: "영상", shorts: "쇼츠",
+  curious_aurora: "호기심연구소 Aurora", curious_llm: "호기심연구소 LLM", curious_s3: "호기심연구소 S3",
+};
+function campaignName(c) {
+  return [c.utm_campaign, c.utm_source, c.utm_medium].filter(Boolean).map(value => campaignNames[value] || value).join(" ");
+}
+
 function createDocsReport(el) {
   const pageSize = 8;
   const metrics = ["views", "human", "bot", "unknown"];
@@ -7,7 +16,6 @@ function createDocsReport(el) {
   };
   // Blog-only link classes, collected from 2026-12-19.
   const blogActions = {toc: "같은 글 목차·섹션 이동", article_link: "다른 글로 이동", youtube: "호기심연구소 영상"};
-  const campaignLabel = c => [c.utm_source, c.utm_medium, c.utm_campaign].filter(Boolean).join(" · ");
   const format = value => value == null ? "–" : value.toLocaleString("ko-KR");
   const label = path => path || "경로 미수집";
   const sources = {};
@@ -38,9 +46,9 @@ function createDocsReport(el) {
       info.push(`사람 추정 조회 ${format(row.human)}회 중 오류 ${format(row.errors)}회`);
       if (row.measured) info.push(`체류 측정 ${format(row.measured)}건 · 평균 ${row.seconds}초 · 평균 도달 깊이 ${row.depth}%`);
     }
-    if (row.qa) info.push(`QA 조회 ${format(row.qa)}회는 제외`);
-    if (row.referred) info.push(`다른 글에서 이동해 온 조회 ${format(row.referred)}회`);
-    for (const c of row.campaigns || []) info.push(`${campaignLabel(c)} 유입 ${format(c.views)}회`);
+    if (row.qa) info.push(`운영자 검증(QA) 조회 ${format(row.qa)}회 제외`);
+    if (row.referred) info.push(`다른 글에서 이 글로 향한 클릭 ${format(row.referred)}회`);
+    for (const c of row.campaigns || []) info.push(`${campaignName(c)} 유입 ${format(c.views)}회`);
     el("doc-metrics").textContent = info.join(" / ");
     el("doc-actions").replaceChildren();
     const targets = el("doc-targets");
@@ -48,12 +56,12 @@ function createDocsReport(el) {
     for (const target of row.targets || []) {
       const item = document.createElement("li");
       const name = target.action === "youtube"
-        ? `호기심연구소 영상 ${target.label || target.target}`
-        : "글 " + (titles.get(target.target) || target.target);
+        ? `영상: 호기심연구소 ${target.label || target.target}`
+        : "다른 글: " + (titles.get(target.target) || target.target);
       item.textContent = `${name} · ${format(target.views)}회`;
       targets.append(item);
     }
-    targets.hidden = !targets.children.length;
+    el("doc-targets-box").hidden = !targets.children.length;
     if (row.human) {
       for (const [key, name] of Object.entries(row.targets ? {...actions, ...blogActions} : actions)) {
         const item = document.createElement("div");
@@ -70,7 +78,7 @@ function createDocsReport(el) {
     }
     el("doc-caption").textContent = row.human
       ? "사람 추정 조회에서 행동별로 한 번씩 셉니다. 한 조회에 여러 행동이 포함될 수 있습니다." +
-        (row.targets ? " 이동한 글과 영상은 대상별로 조회당 한 번씩 셉니다." : "")
+        (row.targets?.length ? " 이동 대상은 대상별로 조회당 한 번씩 셉니다." : "")
       : "이 경로에서 사람으로 추정할 수 있는 입력 기록이 없습니다.";
   }
 
@@ -137,7 +145,7 @@ function createDocsReport(el) {
     const rows = sources.rum || [];
     const qa = rows.reduce((sum, row) => sum + (row.qa || 0), 0);
     el("doc-excluded").hidden = !qa;
-    el("doc-excluded").textContent = `명시적 QA 조회 ${format(qa)}건은 위 수치의 사람 추정·체류·행동 지표에서 제외하고 RUM 조회에만 포함합니다.`;
+    el("doc-excluded").textContent = `운영자 검증(QA) 조회 ${format(qa)}회는 사람 추정·봇 의심·판단 보류와 체류·행동 지표에 넣지 않고 RUM 조회 합계에만 포함합니다.`;
     render();
   }
 
