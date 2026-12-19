@@ -57,7 +57,7 @@
         </table>
       </div>
       <p class="note">사이트 이름을 선택하면 유입 경로를 볼 수 있습니다. 브라우저 행동 통계(RUM)는 2026년 12월 14일, 기술 블로그는 12월 15일부터 수집합니다. 스크립트를 실행하지 않는 봇은 제외됩니다. – 표시는 측정값이 없는 항목입니다.</p>
-      <details class="note"><summary>지표 설명</summary>www 유입은 이전 사이트가 www.atomai.click인 조회입니다. 도달 깊이는 화면에 보인 가장 아래 지점이 전체 페이지에서 차지하는 위치의 평균입니다. LCP p75는 화면에서 가장 큰 콘텐츠가 표시되기까지 걸린 시간의 75번째 백분위입니다.</details>
+      <details class="note"><summary>지표 설명</summary>www 유입은 이전 사이트가 www.atomai.click인 조회입니다. 도달 깊이는 화면에 보인 가장 아래 지점이 전체 페이지에서 차지하는 위치의 평균입니다. LCP p75는 화면에서 가장 큰 콘텐츠가 표시되기까지 걸린 시간의 75번째 백분위입니다. 기술 블로그 행의 RUM 지표는 운영자 검증(QA)과 봇 의심 조회를 뺀 값이므로 아래 경로별 RUM 조회 합계보다 작을 수 있습니다.</details>
       <p class="note">GA4와 RUM은 태그가 적용된 페이지 범위가 다릅니다. Presentation은 일부 발표 자료만 각 지표에 포함되며, LLM Benchmark는 번역·FinQA·TAT-QA 대시보드에서 RUM만 수집합니다.</p>
       <p id="rum-status" class="note" role="status"></p>
       <div class="page-log" id="site-detail" hidden>
@@ -76,28 +76,30 @@
         </div>
         <div class="stat-grid">
           <div class="stat-card"><div class="lbl">RUM 조회</div><div class="val" id="doc-views">–</div></div>
-          <div class="stat-card"><div class="lbl">사용자 추정</div><div class="val" style="color:#52dfb4" id="doc-human">–</div></div>
+          <div class="stat-card"><div class="lbl">사람 추정 조회</div><div class="val" style="color:#52dfb4" id="doc-human">–</div></div>
           <div class="stat-card"><div class="lbl">봇 의심</div><div class="val" style="color:#ffad56" id="doc-bot">–</div></div>
           <div class="stat-card"><div class="lbl">판단 보류</div><div class="val" id="doc-unknown">–</div></div>
         </div>
-        <p class="note">최근 28일의 RUM 조회 단위 추정치입니다. 자동화 브라우저나 크롤러 신호를 우선 분류하고, 그 외 브라우저 입력이 관측된 조회를 사용자로 추정합니다. 신호가 없는 조회는 보류합니다. 스크립트를 실행하지 않는 봇은 집계되지 않습니다.</p>
+        <p class="note">최근 28일의 RUM 조회(페이지뷰) 단위 추정치이며 방문자 수가 아닙니다. 자동화 브라우저나 크롤러 신호를 우선 분류하고, 그 외 브라우저 입력이 관측된 조회를 사람으로 추정합니다. 신호가 없는 조회는 보류합니다. 스크립트를 실행하지 않는 봇은 집계되지 않습니다.</p>
+        <p class="note" id="doc-excluded" hidden></p>
+        <details class="note" id="doc-campaigns" hidden><summary>YouTube 유입과 호기심연구소 영상 클릭</summary><span id="doc-campaigns-text"></span></details>
         <p class="note" id="doc-scope">2026년 12월 14일부터 경로와 행동을 수집합니다. 도입 전 조회는 ‘경로 미수집’과 ‘판단 보류’에 포함됩니다. 경로별 GA4 참여 세션은 봇 판정에 사용하지 않습니다.</p>
         <div class="doc-controls">
           <input type="search" id="doc-query" placeholder="경로 검색 (예: /ko/, istio)" aria-label="문서 경로 검색">
           <select id="doc-filter" aria-label="조회 유형">
-            <option value="">전체 경로</option><option value="human">사용자 추정 있음</option>
+            <option value="">전체 경로</option><option value="human">사람 추정 조회 있음</option>
             <option value="bot">봇 의심 있음</option><option value="unknown">판단 보류 있음</option>
           </select>
           <select id="doc-sort" aria-label="경로 정렬">
             <option value="ga">GA4 조회순</option><option value="views">RUM 조회순</option>
-            <option value="human">사용자 추정순</option><option value="bot">봇 의심순</option>
+            <option value="human">사람 추정 조회순</option><option value="bot">봇 의심순</option>
             <option value="engaged">참여 세션순</option><option value="code_copy">코드 복사순</option>
           </select>
         </div>
         <p id="doc-status" role="status" class="note"></p>
         <div style="overflow-x:auto">
           <table>
-            <thead><tr><th id="doc-column">문서 경로</th><th class="num">GA4 조회</th><th class="num">참여 세션</th><th class="num">RUM 조회</th><th class="num">사용자 추정</th><th class="num">봇 의심</th><th class="num">보류</th></tr></thead>
+            <thead><tr><th id="doc-column">문서 경로</th><th class="num">GA4 조회</th><th class="num">참여 세션</th><th class="num">RUM 조회</th><th class="num">사람 추정</th><th class="num">봇 의심</th><th class="num">보류</th></tr></thead>
             <tbody id="doc-rows"></tbody>
           </table>
         </div>
@@ -109,6 +111,10 @@
           <h3 id="doc-path"></h3>
           <p class="note" id="doc-metrics"></p>
           <div id="doc-actions"></div>
+          <div id="doc-targets-box" hidden>
+            <p class="note" id="doc-targets-title">이 글에서 클릭한 이동 대상</p>
+            <ul class="note" id="doc-targets" aria-labelledby="doc-targets-title"></ul>
+          </div>
           <p class="note" id="doc-caption"></p>
         </div>
       </section>

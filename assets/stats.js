@@ -61,7 +61,10 @@ function renderSites() {
     }
     if (id === selected) {
       el("detail-title").textContent = label + " · 유입 경로";
-      el("sample").textContent = rum ? `체류 시간과 도달 깊이는 화면 체류가 기록된 ${unit(rum.measured)}건 기준입니다.` : "이 사이트의 RUM 측정값이 없습니다.";
+      el("sample").textContent = rum ? `체류 시간과 도달 깊이는 화면 체류가 기록된 ${unit(rum.measured)}건 기준입니다.` +
+        (rum.qa || rum.automated ? " 이 사이트의 RUM 조회와 체류 지표는 " + [rum.qa && `운영자 검증(QA) ${unit(rum.qa)}회`,
+          rum.automated && `봇 의심 ${unit(rum.automated)}회`].filter(Boolean).join("와 ") + "를 뺀 값입니다." : "")
+        : "이 사이트의 RUM 측정값이 없습니다.";
     }
   }
   const channels = (activity.channels || []).filter(c => c.site_id === selected);
@@ -92,11 +95,22 @@ function showPages(name) {
   el("doc-query").placeholder = blog ? "글 제목 또는 경로 검색" : "경로 검색 (예: /ko/, istio)";
   el("doc-query").setAttribute("aria-label", el("doc-query").placeholder);
   el("doc-scope").textContent = blog
-    ? "2026년 12월 15일부터 행동을 수집합니다. GA4는 같은 글의 기본 주소와 index.html 주소를 합산합니다. 글 제목을 선택하면 아래에서 원문과 상세 통계를 볼 수 있습니다."
+    ? "2026년 12월 15일부터 행동을 수집하고, 같은 글 목차 이동·다른 글 이동·호기심연구소 영상 클릭·YouTube 캠페인 유입은 2026년 12월 19일부터 구분합니다. 그 전에는 목차·글 이동이 내부 링크에, 영상 클릭이 외부 링크에 포함됩니다. GA4는 같은 글의 기본 주소와 index.html 주소를 합산합니다. 글 제목을 선택하면 아래에서 원문과 상세 통계를 볼 수 있습니다."
     : docsScope;
   docsReport.reset();
   docsReport.update("ga", pageTraffic[name]);
   docsReport.update("rum", blog ? activity.articles : activity.documents);
+  renderCampaigns();
+}
+
+// YouTube campaign landings and Curious Lab video clicks, counted in page views.
+function renderCampaigns() {
+  const campaigns = activity.campaigns || [];
+  const videos = activity.videos || [];
+  const parts = campaigns.map(c => `${campaignName(c)} 유입 ${unit(c.views)}회(사람 추정 ${unit(c.human)}회)`)
+    .concat(videos.map(v => `호기심연구소 ${v.label || v.video} 영상 클릭 ${unit(v.views)}회`));
+  el("doc-campaigns").hidden = readingSite !== "blog" || !parts.length;
+  el("doc-campaigns-text").textContent = "최근 28일 RUM 조회 기준이며 운영자 검증(QA)과 봇 의심 조회는 뺐습니다. " + parts.join(", ") + ".";
 }
 
 function syncPages() {
@@ -111,6 +125,7 @@ for (const link of document.querySelectorAll('a[href="#blog-report"], a[href="#d
 function renderRum(data) {
   docsReport.update("rum", readingSite === "blog" ? data.articles : data.documents);
   activity = data;
+  renderCampaigns();
   el("rum").hidden = !data.views;
   renderSites();
   if (!data.views) {
@@ -265,8 +280,9 @@ async function loadReport(name) {
       if (!daily.length) el("trend-value").textContent = "GA4를 불러오지 못했습니다.";
       renderSites();
     } else if (name === "rum") {
-      activity.documents = activity.articles = null;
+      activity.documents = activity.articles = activity.campaigns = activity.videos = null;
       docsReport.update("rum", null);
+      renderCampaigns();
     } else {
       pageTraffic[name] = null;
       if (readingSite === name) docsReport.update("ga", null);
